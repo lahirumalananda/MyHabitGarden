@@ -1,0 +1,41 @@
+
+name: Build My Habit Garden APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'MyHabitGarden-AndroidStudio-Project.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract project
+        run: unzip -q MyHabitGarden-AndroidStudio-Project.zip -d source
+
+      - name: Build APK
+        run: gradle assembleDebug
+        working-directory: source/MyHabitGarden
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyHabitGarden-APK
+          path: source/MyHabitGarden/app/build/outputs/apk/debug/app-debug.apk
