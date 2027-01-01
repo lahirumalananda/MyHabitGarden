@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'MyHabitGarden-AndroidStudio-Project-FIXED.zip'
+      - 'MainActivity.kt'
       - '.github/workflows/android.yml'
 
 jobs:
@@ -24,6 +25,12 @@ jobs:
 
       - name: Extract project
         run: unzip -q MyHabitGarden-AndroidStudio-Project-FIXED.zip -d source
+
+      - name: Replace MainActivity
+        run: |
+          target=$(find source/MyHabitGarden/app/src/main/java -name MainActivity.kt -print -quit)
+          test -n "$target"
+          cp MainActivity.kt "$target"
 
       - name: Build APK
         run: gradle assembleDebug
